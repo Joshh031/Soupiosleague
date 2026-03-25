@@ -336,12 +336,24 @@ const RANKINGS_2026 = [
 const LEAGUE_SIZE = 10;
 
 // Rankings lookup helper
+function estimatePoints(rank) {
+  const anchors = [[1,520],[10,445],[25,400],[50,360],[75,330],[100,305],[150,255],[200,215],[250,180],[300,155]];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const [r1, p1] = anchors[i];
+    const [r2, p2] = anchors[i + 1];
+    if (rank <= r2) return Math.round(p1 + ((rank - r1) / (r2 - r1)) * (p2 - p1));
+  }
+  return 155;
+}
+
 function lookupPlayer(name) {
   if (!name) return null;
   const lower = name.trim().toLowerCase();
-  return RANKINGS_2026.find(p => p.name.toLowerCase() === lower) ||
+  const match = RANKINGS_2026.find(p => p.name.toLowerCase() === lower) ||
     RANKINGS_2026.find(p => p.name.toLowerCase().includes(lower) || lower.includes(p.name.toLowerCase())) ||
     null;
+  if (match) return { ...match, proj: estimatePoints(match.rank) };
+  return null;
 }
 
 // Scoring system
@@ -450,6 +462,10 @@ window.__FantasyApp = function FantasyCommandCenter() {
 
   // Load from storage
   useEffect(() => {
+    // Version check — if keepers were saved from an older version, reset them
+    const savedVersion = loadData("iamfbl-version", null);
+    const CURRENT_VERSION = 2;
+    
     setRoster(loadData(STORAGE_KEYS.roster, []));
     setDraftPool(loadData(STORAGE_KEYS.draftPool, []));
     setDraftPick(loadData(STORAGE_KEYS.draftPick, null));
@@ -457,10 +473,18 @@ window.__FantasyApp = function FantasyCommandCenter() {
     setNotes(loadData(STORAGE_KEYS.notes, ""));
     setNews(loadData(STORAGE_KEYS.news, []));
     setWatchlist(loadData(STORAGE_KEYS.watchlist, []));
-    const savedKeepers = loadData(STORAGE_KEYS.keepers, null);
-    if (savedKeepers && savedKeepers.length) setKeepers(savedKeepers);
-    const savedKW = loadData(STORAGE_KEYS.keeperWatchlist, null);
-    if (savedKW && savedKW.length) setKeeperWatchlist(savedKW);
+    
+    if (savedVersion !== CURRENT_VERSION) {
+      // Force reset keepers to fix Nolan McLean and any other data issues
+      saveData("iamfbl-version", CURRENT_VERSION);
+      saveData(STORAGE_KEYS.keepers, INITIAL_KEEPERS);
+      saveData(STORAGE_KEYS.keeperWatchlist, KEEPER_WATCHLIST);
+    } else {
+      const savedKeepers = loadData(STORAGE_KEYS.keepers, null);
+      if (savedKeepers && savedKeepers.length) setKeepers(savedKeepers);
+      const savedKW = loadData(STORAGE_KEYS.keeperWatchlist, null);
+      if (savedKW && savedKW.length) setKeeperWatchlist(savedKW);
+    }
     setLoaded(true);
   }, []);
 
@@ -618,17 +642,18 @@ window.__FantasyApp = function FantasyCommandCenter() {
           <div style={{ color: "#ffaa00", fontSize: 11, fontWeight: 700, letterSpacing: 1, marginBottom: 12 }}>📡 ANALYSTS TO FOLLOW</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {[
-              { name: "Pitcher List", handle: "@PitcherList", note: "Best SP analysis. Nick Pollack's daily pod is essential.", type: "Pitching" },
-              { name: "Tristan Cockcroft", handle: "@ESPN", note: "Points league guru. Best for your format.", type: "Overall" },
-              { name: "Eric Karabell", handle: "@ESPN", note: "H2H & roto expert. Injury tracker.", type: "Overall" },
-              { name: "Eric Samulski", handle: "@Rotoworld/NBC", note: "Deep position breakdowns. Prospect pipeline.", type: "Prospects" },
-              { name: "Jeff Erickson", handle: "@RotoWire", note: "FAAB strategy king. Two-start SP rankings.", type: "In-Season" },
-              { name: "Scott Pianowski", handle: "@Yahoo", note: "Position tier rankings. Contrarian takes.", type: "Draft" },
-              { name: "FantraxHQ", handle: "@FantraxHQ", note: "Dynasty/prospect rankings. Deep leagues.", type: "Dynasty" },
-              { name: "Baseball America", handle: "@BA_Fantasy", note: "Prospect scouting. RoboScout tool in-season.", type: "Prospects" },
+              { name: "Pitcher List", handle: "@PitcherList", note: "Best SP analysis. Nick Pollack's daily pod.", type: "Pitching", url: "https://pitcherlist.com" },
+              { name: "Tristan Cockcroft", handle: "@ESPN", note: "Points league guru. Best for your format.", type: "Overall", url: "https://www.espn.com/fantasy/baseball/" },
+              { name: "Eric Karabell", handle: "@ESPN", note: "H2H & roto expert. Injury tracker.", type: "Overall", url: "https://www.espn.com/fantasy/baseball/" },
+              { name: "Eric Samulski", handle: "@Rotoworld/NBC", note: "Deep position breakdowns. Prospect pipeline.", type: "Prospects", url: "https://www.nbcsports.com/fantasy/baseball" },
+              { name: "Jeff Erickson", handle: "@RotoWire", note: "FAAB strategy king. Two-start SP rankings.", type: "In-Season", url: "https://www.rotowire.com/baseball/" },
+              { name: "Scott Pianowski", handle: "@Yahoo", note: "Position tier rankings. Contrarian takes.", type: "Draft", url: "https://sports.yahoo.com/fantasy/baseball/" },
+              { name: "FantraxHQ", handle: "@FantraxHQ", note: "Dynasty/prospect rankings. Deep leagues.", type: "Dynasty", url: "https://fantraxhq.com/category/fantasy-baseball/" },
+              { name: "Baseball America", handle: "@BA_Fantasy", note: "Prospect scouting. RoboScout tool in-season.", type: "Prospects", url: "https://www.baseballamerica.com/stories/fantasy-baseball-2026-rankings-sleepers-dynasty-more/" },
             ].map((a, i) => (
-              <div key={i} style={{
+              <a key={i} href={a.url} target="_blank" rel="noopener noreferrer" style={{
                 background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 8, padding: "8px 10px",
+                textDecoration: "none", display: "block", transition: "border-color 0.2s",
               }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
                   <span style={{ color: "#e0e6ed", fontSize: 12, fontWeight: 600 }}>{a.name}</span>
@@ -636,7 +661,7 @@ window.__FantasyApp = function FantasyCommandCenter() {
                 </div>
                 <div style={{ color: "#667788", fontSize: 10 }}>{a.handle}</div>
                 <div style={{ color: "#556677", fontSize: 10, marginTop: 2, fontStyle: "italic" }}>{a.note}</div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -1331,7 +1356,7 @@ window.__FantasyApp = function FantasyCommandCenter() {
       setAnalysis(null);
       const match = lookupPlayer(name);
       if (match) {
-        setFaPlayer({ name: match.name, pos: match.pos, team: match.team, proj: match.rank, ecr: match.posRank, rank: match.rank, adp: match.adp, found: true });
+        setFaPlayer({ name: match.name, pos: match.pos, team: match.team, proj: match.proj, ecr: match.posRank, rank: match.rank, adp: match.adp, found: true });
       } else {
         setFaPlayer(name.trim() ? { name: name.trim(), pos: "", team: "", proj: 0, ecr: "", rank: null, adp: null, found: false } : null);
       }
@@ -1492,18 +1517,14 @@ window.__FantasyApp = function FantasyCommandCenter() {
     // Auto-lookup for receive side
     const tradeSuggestions = useMemo(() => {
       if (!theirName || theirName.length < 2) return [];
-      return RANKINGS_2026.filter(p => p.name.toLowerCase().includes(theirName.toLowerCase())).slice(0, 6);
+      const lower = theirName.toLowerCase();
+      return RANKINGS_2026.filter(p => p.name.toLowerCase().includes(lower)).slice(0, 8);
     }, [theirName]);
 
-    const selectTradePlayer = (name) => {
-      const match = lookupPlayer(name);
-      if (match) {
-        setTheirInput({ name: match.name, pos: match.pos, team: match.team, proj: match.rank });
-        setTheirName(match.name);
-      } else {
-        setTheirInput(prev => ({ ...prev, name }));
-        setTheirName(name);
-      }
+    const selectTradePlayer = (player) => {
+      const proj = estimatePoints(player.rank);
+      setTheirInput({ name: player.name, pos: player.pos, team: player.team, proj });
+      setTheirName(player.name);
     };
 
     const addTheirPlayer = () => {
@@ -1620,25 +1641,25 @@ window.__FantasyApp = function FantasyCommandCenter() {
             </div>
             <div style={{ position: "relative", marginBottom: 6 }}>
               <input placeholder="Type player name..." value={theirName}
-                onChange={e => { setTheirName(e.target.value); selectTradePlayer(e.target.value); }}
+                onChange={e => { setTheirName(e.target.value); setTheirInput(prev => ({ ...prev, name: e.target.value })); }}
                 style={inputStyle} />
-              {tradeSuggestions.length > 0 && theirName.length >= 2 && (
-                <div style={{ position: "absolute", left: 0, right: 0, background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, zIndex: 10, maxHeight: 180, overflow: "auto" }}>
+              {tradeSuggestions.length > 0 && theirName.length >= 2 && !theirInput.proj && (
+                <div style={{ position: "absolute", left: 0, right: 0, background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, zIndex: 10, maxHeight: 200, overflow: "auto" }}>
                   {tradeSuggestions.map((s, i) => (
-                    <div key={i} onClick={() => selectTradePlayer(s.name)} style={{
+                    <div key={i} onClick={() => selectTradePlayer(s)} style={{
                       padding: "8px 12px", cursor: "pointer", fontSize: 12, color: "#e0e6ed",
                       borderBottom: "1px solid #111b28", display: "flex", justifyContent: "space-between",
                     }}>
                       <span>{s.name} <span style={{ color: "#00b4ff", fontSize: 10 }}>{s.pos}</span> <span style={{ color: "#556677", fontSize: 10 }}>{s.team}</span></span>
-                      <span style={{ color: "#ffaa00", fontSize: 10 }}>#{s.rank}</span>
+                      <span style={{ color: "#ffaa00", fontSize: 10 }}>#{s.rank} • {estimatePoints(s.rank)}pts</span>
                     </div>
                   ))}
                 </div>
               )}
             </div>
-            {theirInput.name && (
+            {theirInput.name && theirInput.proj > 0 && (
               <div style={{ fontSize: 11, color: "#8899aa", marginBottom: 6 }}>
-                {theirInput.pos} • {theirInput.team} • Rank: <span style={{ color: "#ffaa00" }}>#{theirInput.proj}</span>
+                {theirInput.pos} • {theirInput.team} • Proj: <span style={{ color: "#00b4ff", fontWeight: 600 }}>{theirInput.proj} pts</span>
               </div>
             )}
             <button onClick={addTheirPlayer} disabled={!theirInput.name} style={{
