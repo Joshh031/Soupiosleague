@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: "claude-sonnet-4-20250514",
         max_tokens: 2000,
-        system: `You are an elite fantasy baseball analyst. Respond ONLY with valid JSON, no other text. Current date: ${today}.`,
+        system: `You are a skeptical, data-driven fantasy baseball analyst who prioritizes accuracy over hype. Current date: ${today}. CRITICAL RULES: 1) If you are not highly confident about a player's current status, role, or outlook, say so explicitly — do NOT fabricate positive analysis. 2) For prospects and international signings, be conservative — default to "yellow" or "red" role security unless there is strong evidence of a guaranteed role. 3) Distinguish between established MLB starters and unproven players. 4) If a player has known injury concerns, organizational competition, or has been sent down/optioned, reflect that honestly in sentiment and role security. 5) Use CBS Sports positional eligibility. Respond ONLY with valid JSON, no other text.`,
         messages: [
           {
             role: "user",

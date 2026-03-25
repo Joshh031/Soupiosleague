@@ -30,7 +30,319 @@ const { useState, useEffect, useCallback, useMemo } = React;
 // ============================================================
 
 const TEAM_NAME = "Josh's Squad";
+const RANKINGS_2026 = [
+  { rank: 1, name: "Aaron Judge", team: "Yankees", pos: "OF", posRank: "1", adp: 1 },
+  { rank: 2, name: "Shohei Ohtani", team: "Dodgers", pos: "DH", posRank: "1", adp: 2 },
+  { rank: 3, name: "Bobby Witt Jr.", team: "Royals", pos: "SS", posRank: "1", adp: 3 },
+  { rank: 4, name: "Ronald Acuna Jr.", team: "Braves", pos: "OF", posRank: "2", adp: 4 },
+  { rank: 5, name: "Juan Soto", team: "Mets", pos: "OF", posRank: "3", adp: 5 },
+  { rank: 6, name: "Jose Ramirez", team: "Guardians", pos: "3B", posRank: "1", adp: 6 },
+  { rank: 7, name: "Tarik Skubal", team: "Tigers", pos: "SP", posRank: "1", adp: 7 },
+  { rank: 8, name: "Julio Rodriguez", team: "Mariners", pos: "OF", posRank: "4", adp: 8 },
+  { rank: 9, name: "Vladimir Guerrero Jr.", team: "Blue Jays", pos: "1B", posRank: "1", adp: 9 },
+  { rank: 10, name: "Kyle Tucker", team: "Dodgers", pos: "OF", posRank: "5", adp: 10 },
+  { rank: 11, name: "Paul Skenes", team: "Pirates", pos: "SP", posRank: "2", adp: 11 },
+  { rank: 12, name: "Gunnar Henderson", team: "Orioles", pos: "SS", posRank: "2", adp: 12 },
+  { rank: 13, name: "Elly De La Cruz", team: "Reds", pos: "SS", posRank: "3", adp: 13 },
+  { rank: 14, name: "Corbin Carroll", team: "Diamondbacks", pos: "OF", posRank: "6", adp: 14 },
+  { rank: 15, name: "Fernando Tatis Jr.", team: "Padres", pos: "OF", posRank: "7", adp: 15 },
+  { rank: 16, name: "Nick Kurtz", team: "Athletics", pos: "1B", posRank: "2", adp: 16 },
+  { rank: 17, name: "Pete Alonso", team: "Orioles", pos: "1B", posRank: "3", adp: 17 },
+  { rank: 18, name: "Zach Neto", team: "Angels", pos: "SS", posRank: "4", adp: 18 },
+  { rank: 19, name: "Garrett Crochet", team: "Red Sox", pos: "SP", posRank: "3", adp: 19 },
+  { rank: 20, name: "Jackson Chourio", team: "Brewers", pos: "OF", posRank: "8", adp: 20 },
+  { rank: 21, name: "Kyle Schwarber", team: "Phillies", pos: "DH", posRank: "2", adp: 21 },
+  { rank: 22, name: "Junior Caminero", team: "Rays", pos: "3B", posRank: "2", adp: 22 },
+  { rank: 23, name: "Logan Gilbert", team: "Mariners", pos: "SP", posRank: "4", adp: 23 },
+  { rank: 24, name: "Trea Turner", team: "Phillies", pos: "SS", posRank: "5", adp: 24 },
+  { rank: 25, name: "Francisco Lindor", team: "Mets", pos: "SS", posRank: "6", adp: 25 },
+  { rank: 26, name: "Yordan Alvarez", team: "Astros", pos: "OF", posRank: "9", adp: 26 },
+  { rank: 27, name: "Cristopher Sanchez", team: "Phillies", pos: "SP", posRank: "5", adp: 27 },
+  { rank: 28, name: "James Wood", team: "Nationals", pos: "OF", posRank: "10", adp: 28 },
+  { rank: 29, name: "Ketel Marte", team: "Diamondbacks", pos: "2B", posRank: "1", adp: 29 },
+  { rank: 30, name: "Yoshinobu Yamamoto", team: "Dodgers", pos: "SP", posRank: "6", adp: 30 },
+  { rank: 31, name: "Austin Riley", team: "Braves", pos: "3B", posRank: "3", adp: 31 },
+  { rank: 32, name: "CJ Abrams", team: "Nationals", pos: "SS", posRank: "7", adp: 32 },
+  { rank: 33, name: "Michael Harris II", team: "Braves", pos: "OF", posRank: "11", adp: 33 },
+  { rank: 34, name: "Pete Crow-Armstrong", team: "Cubs", pos: "OF", posRank: "12", adp: 34 },
+  { rank: 35, name: "Cal Raleigh", team: "Mariners", pos: "C", posRank: "1", adp: 35 },
+  { rank: 36, name: "Bryan Woo", team: "Mariners", pos: "SP", posRank: "7", adp: 36 },
+  { rank: 37, name: "Freddie Freeman", team: "Dodgers", pos: "1B", posRank: "4", adp: 37 },
+  { rank: 38, name: "Bryce Harper", team: "Phillies", pos: "1B", posRank: "5", adp: 38 },
+  { rank: 39, name: "Jarren Duran", team: "Red Sox", pos: "OF", posRank: "13", adp: 39 },
+  { rank: 40, name: "Jazz Chisholm Jr.", team: "Yankees", pos: "2B", posRank: "2", adp: 40 },
+  { rank: 41, name: "Mason Miller", team: "Padres", pos: "RP", posRank: "1", adp: 41 },
+  { rank: 42, name: "Max Fried", team: "Yankees", pos: "SP", posRank: "8", adp: 42 },
+  { rank: 43, name: "Brent Rooker", team: "Athletics", pos: "OF", posRank: "14", adp: 43 },
+  { rank: 44, name: "Maikel Garcia", team: "Royals", pos: "3B", posRank: "4", adp: 44 },
+  { rank: 45, name: "Manny Machado", team: "Padres", pos: "3B", posRank: "5", adp: 45 },
+  { rank: 46, name: "George Kirby", team: "Mariners", pos: "SP", posRank: "9", adp: 46 },
+  { rank: 47, name: "Wyatt Langford", team: "Rangers", pos: "OF", posRank: "15", adp: 47 },
+  { rank: 48, name: "Roman Anthony", team: "Red Sox", pos: "OF", posRank: "16", adp: 48 },
+  { rank: 49, name: "Edwin Diaz", team: "Dodgers", pos: "RP", posRank: "2", adp: 49 },
+  { rank: 50, name: "Jackson Merrill", team: "Padres", pos: "OF", posRank: "17", adp: 50 },
+  { rank: 51, name: "Cody Bellinger", team: "Yankees", pos: "OF", posRank: "18", adp: 51 },
+  { rank: 52, name: "George Springer", team: "Blue Jays", pos: "OF", posRank: "19", adp: 52 },
+  { rank: 53, name: "Jacob deGrom", team: "Rangers", pos: "SP", posRank: "10", adp: 53 },
+  { rank: 54, name: "Brice Turang", team: "Brewers", pos: "2B", posRank: "3", adp: 54 },
+  { rank: 55, name: "Cade Smith", team: "Guardians", pos: "RP", posRank: "3", adp: 55 },
+  { rank: 56, name: "Chris Sale", team: "Braves", pos: "SP", posRank: "11", adp: 56 },
+  { rank: 57, name: "Sal Stewart", team: "Reds", pos: "1B", posRank: "6", adp: 57 },
+  { rank: 58, name: "Geraldo Perdomo", team: "Diamondbacks", pos: "SS", posRank: "8", adp: 58 },
+  { rank: 59, name: "Shohei Ohtani", team: "Dodgers", pos: "SP", posRank: "12", adp: 59 },
+  { rank: 60, name: "Aroldis Chapman", team: "Red Sox", pos: "RP", posRank: "4", adp: 60 },
+  { rank: 61, name: "Vinnie Pasquantino", team: "Royals", pos: "1B", posRank: "7", adp: 61 },
+  { rank: 62, name: "Framber Valdez", team: "Tigers", pos: "SP", posRank: "13", adp: 62 },
+  { rank: 63, name: "Bo Bichette", team: "Mets", pos: "SS", posRank: "9", adp: 63 },
+  { rank: 64, name: "Hunter Brown", team: "Astros", pos: "SP", posRank: "14", adp: 64 },
+  { rank: 65, name: "Jhoan Duran", team: "Phillies", pos: "RP", posRank: "5", adp: 65 },
+  { rank: 66, name: "Joe Ryan", team: "Twins", pos: "SP", posRank: "15", adp: 66 },
+  { rank: 67, name: "Logan Webb", team: "Giants", pos: "SP", posRank: "16", adp: 68 },
+  { rank: 68, name: "Dylan Cease", team: "Blue Jays", pos: "SP", posRank: "17", adp: 69 },
+  { rank: 69, name: "Devin Williams", team: "Mets", pos: "RP", posRank: "6", adp: 70 },
+  { rank: 70, name: "Luis Robert Jr.", team: "Mets", pos: "OF", posRank: "20", adp: 71 },
+  { rank: 71, name: "Cole Ragans", team: "Royals", pos: "SP", posRank: "18", adp: 72 },
+  { rank: 72, name: "Tyler Soderstrom", team: "Athletics", pos: "1B", posRank: "8", adp: 73 },
+  { rank: 73, name: "Oneil Cruz", team: "Pirates", pos: "OF", posRank: "21", adp: 74 },
+  { rank: 74, name: "Matt Olson", team: "Braves", pos: "1B", posRank: "9", adp: 75 },
+  { rank: 75, name: "Corey Seager", team: "Rangers", pos: "SS", posRank: "10", adp: 76 },
+  { rank: 76, name: "Andres Munoz", team: "Mariners", pos: "RP", posRank: "7", adp: 77 },
+  { rank: 77, name: "Josh Naylor", team: "Mariners", pos: "1B", posRank: "10", adp: 78 },
+  { rank: 78, name: "Seiya Suzuki", team: "Cubs", pos: "OF", posRank: "22", adp: 79 },
+  { rank: 79, name: "Jeremy Pena", team: "Astros", pos: "SS", posRank: "11", adp: 80 },
+  { rank: 80, name: "Jacob Misiorowski", team: "Brewers", pos: "SP", posRank: "19", adp: 81 },
+  { rank: 81, name: "Mookie Betts", team: "Dodgers", pos: "SS", posRank: "12", adp: 82 },
+  { rank: 82, name: "Zack Wheeler", team: "Phillies", pos: "SP", posRank: "20", adp: 83 },
+  { rank: 83, name: "Luke Keaschall", team: "Twins", pos: "2B", posRank: "4", adp: 84 },
+  { rank: 84, name: "Kyle Stowers", team: "Marlins", pos: "OF", posRank: "23", adp: 85 },
+  { rank: 85, name: "Ben Rice", team: "Yankees", pos: "C", posRank: "2", adp: 86 },
+  { rank: 86, name: "David Bednar", team: "Yankees", pos: "RP", posRank: "8", adp: 87 },
+  { rank: 87, name: "Sonny Gray", team: "Red Sox", pos: "SP", posRank: "21", adp: 88 },
+  { rank: 88, name: "Jose Altuve", team: "Astros", pos: "2B", posRank: "5", adp: 89 },
+  { rank: 89, name: "Rafael Devers", team: "Giants", pos: "1B", posRank: "11", adp: 90 },
+  { rank: 90, name: "Byron Buxton", team: "Twins", pos: "OF", posRank: "24", adp: 91 },
+  { rank: 91, name: "Kyle Bradish", team: "Orioles", pos: "SP", posRank: "22", adp: 92 },
+  { rank: 92, name: "Riley Greene", team: "Tigers", pos: "OF", posRank: "25", adp: 93 },
+  { rank: 93, name: "Daniel Palencia", team: "Cubs", pos: "RP", posRank: "9", adp: 94 },
+  { rank: 94, name: "Drew Rasmussen", team: "Rays", pos: "SP", posRank: "23", adp: 95 },
+  { rank: 95, name: "Noelvi Marte", team: "Reds", pos: "3B", posRank: "6", adp: 96 },
+  { rank: 96, name: "Christian Yelich", team: "Brewers", pos: "OF", posRank: "26", adp: 97 },
+  { rank: 97, name: "Xavier Edwards", team: "Marlins", pos: "SS", posRank: "13", adp: 98 },
+  { rank: 98, name: "Josh Hader", team: "Astros", pos: "RP", posRank: "10", adp: 99 },
+  { rank: 99, name: "Eugenio Suarez", team: "Reds", pos: "3B", posRank: "7", adp: 100 },
+  { rank: 100, name: "Blake Snell", team: "Dodgers", pos: "SP", posRank: "24", adp: 101 },
+  { rank: 101, name: "Eury Perez", team: "Marlins", pos: "SP", posRank: "25", adp: 102 },
+  { rank: 102, name: "Mike Trout", team: "Angels", pos: "OF", posRank: "27", adp: 103 },
+  { rank: 103, name: "Jeff Hoffman", team: "Blue Jays", pos: "RP", posRank: "11", adp: 104 },
+  { rank: 104, name: "Salvador Perez", team: "Royals", pos: "C", posRank: "3", adp: 105 },
+  { rank: 105, name: "Jesus Luzardo", team: "Phillies", pos: "SP", posRank: "26", adp: 106 },
+  { rank: 106, name: "Bryan Reynolds", team: "Pirates", pos: "OF", posRank: "28", adp: 107 },
+  { rank: 107, name: "Matt McLain", team: "Reds", pos: "2B", posRank: "6", adp: 108 },
+  { rank: 108, name: "Jo Adell", team: "Angels", pos: "OF", posRank: "29", adp: 109 },
+  { rank: 109, name: "Nolan McLean", team: "Mets", pos: "SP", posRank: "27", adp: 110 },
+  { rank: 110, name: "Brandon Nimmo", team: "Rangers", pos: "OF", posRank: "30", adp: 111 },
+  { rank: 111, name: "Ivan Herrera", team: "Cardinals", pos: "DH", posRank: "3", adp: 112 },
+  { rank: 112, name: "Griffin Jax", team: "Rays", pos: "RP", posRank: "12", adp: 113 },
+  { rank: 113, name: "Shea Langeliers", team: "Athletics", pos: "C", posRank: "4", adp: 114 },
+  { rank: 114, name: "Alec Burleson", team: "Cardinals", pos: "1B", posRank: "12", adp: 115 },
+  { rank: 115, name: "Teoscar Hernandez", team: "Dodgers", pos: "OF", posRank: "31", adp: 116 },
+  { rank: 116, name: "Willson Contreras", team: "Red Sox", pos: "1B", posRank: "13", adp: 117 },
+  { rank: 117, name: "Ryan Helsley", team: "Orioles", pos: "RP", posRank: "13", adp: 118 },
+  { rank: 118, name: "Daylen Lile", team: "Nationals", pos: "OF", posRank: "32", adp: 119 },
+  { rank: 119, name: "Alec Bohm", team: "Phillies", pos: "3B", posRank: "8", adp: 120 },
+  { rank: 120, name: "Gerrit Cole", team: "Yankees", pos: "SP", posRank: "28", adp: 121 },
+  { rank: 121, name: "Daulton Varsho", team: "Blue Jays", pos: "OF", posRank: "33", adp: 154 },
+  { rank: 122, name: "Ceddanne Rafaela", team: "Red Sox", pos: "2B", posRank: "7", adp: 122 },
+  { rank: 123, name: "Nico Hoerner", team: "Cubs", pos: "2B", posRank: "8", adp: 123 },
+  { rank: 124, name: "William Contreras", team: "Brewers", pos: "C", posRank: "5", adp: 124 },
+  { rank: 125, name: "Raisel Iglesias", team: "Braves", pos: "RP", posRank: "14", adp: 125 },
+  { rank: 126, name: "Michael Busch", team: "Cubs", pos: "1B", posRank: "14", adp: 126 },
+  { rank: 127, name: "Tanner Bibee", team: "Guardians", pos: "SP", posRank: "29", adp: 127 },
+  { rank: 128, name: "Jacob Wilson", team: "Athletics", pos: "SS", posRank: "14", adp: 128 },
+  { rank: 129, name: "Nick Pivetta", team: "Padres", pos: "SP", posRank: "30", adp: 129 },
+  { rank: 130, name: "Ranger Suarez", team: "Red Sox", pos: "SP", posRank: "31", adp: 130 },
+  { rank: 131, name: "Brenton Doyle", team: "Rockies", pos: "OF", posRank: "34", adp: 131 },
+  { rank: 132, name: "Trevor Story", team: "Red Sox", pos: "SS", posRank: "15", adp: 132 },
+  { rank: 133, name: "Trevor Megill", team: "Brewers", pos: "RP", posRank: "15", adp: 133 },
+  { rank: 134, name: "MacKenzie Gore", team: "Rangers", pos: "SP", posRank: "32", adp: 134 },
+  { rank: 135, name: "Jorge Polanco", team: "Mets", pos: "2B", posRank: "9", adp: 135 },
+  { rank: 136, name: "Alex Bregman", team: "Cubs", pos: "3B", posRank: "9", adp: 136 },
+  { rank: 137, name: "Freddy Peralta", team: "Mets", pos: "SP", posRank: "33", adp: 137 },
+  { rank: 138, name: "Andy Pages", team: "Dodgers", pos: "OF", posRank: "35", adp: 138 },
+  { rank: 139, name: "Jakob Marsee", team: "Marlins", pos: "OF", posRank: "36", adp: 139 },
+  { rank: 140, name: "Yandy Diaz", team: "Rays", pos: "1B", posRank: "15", adp: 140 },
+  { rank: 141, name: "Kevin Gausman", team: "Blue Jays", pos: "SP", posRank: "34", adp: 141 },
+  { rank: 142, name: "Emilio Pagan", team: "Reds", pos: "RP", posRank: "16", adp: 142 },
+  { rank: 143, name: "Hunter Goodman", team: "Rockies", pos: "C", posRank: "6", adp: 143 },
+  { rank: 144, name: "Kenley Jansen", team: "Tigers", pos: "RP", posRank: "17", adp: 144 },
+  { rank: 145, name: "Agustin Ramirez", team: "Marlins", pos: "C", posRank: "7", adp: 145 },
+  { rank: 146, name: "Ezequiel Tovar", team: "Rockies", pos: "SS", posRank: "16", adp: 146 },
+  { rank: 147, name: "Shota Imanaga", team: "Cubs", pos: "SP", posRank: "35", adp: 147 },
+  { rank: 148, name: "Willy Adames", team: "Giants", pos: "SS", posRank: "17", adp: 148 },
+  { rank: 149, name: "Nathan Eovaldi", team: "Rangers", pos: "SP", posRank: "36", adp: 179 },
+  { rank: 150, name: "Ian Happ", team: "Cubs", pos: "OF", posRank: "37", adp: 150 },
+  { rank: 151, name: "Pete Fairbanks", team: "Marlins", pos: "RP", posRank: "18", adp: 151 },
+  { rank: 152, name: "Xander Bogaerts", team: "Padres", pos: "SS", posRank: "18", adp: 152 },
+  { rank: 153, name: "Chase Burns", team: "Reds", pos: "SP", posRank: "37", adp: 149 },
+  { rank: 154, name: "Drake Baldwin", team: "Braves", pos: "C", posRank: "8", adp: 153 },
+  { rank: 155, name: "Tyler Glasnow", team: "Dodgers", pos: "SP", posRank: "38", adp: 156 },
+  { rank: 156, name: "Andrew Vaughn", team: "Brewers", pos: "1B", posRank: "16", adp: 157 },
+  { rank: 157, name: "Bryson Stott", team: "Phillies", pos: "2B", posRank: "10", adp: 158 },
+  { rank: 158, name: "Ryan Walker", team: "Giants", pos: "RP", posRank: "19", adp: 159 },
+  { rank: 159, name: "Caleb Durbin", team: "Red Sox", pos: "3B", posRank: "10", adp: 160 },
+  { rank: 160, name: "Shane McClanahan", team: "Rays", pos: "SP", posRank: "39", adp: 161 },
+  { rank: 161, name: "Brandon Woodruff", team: "Brewers", pos: "SP", posRank: "40", adp: 162 },
+  { rank: 162, name: "Tommy Edman", team: "Dodgers", pos: "2B", posRank: "11", adp: 163 },
+  { rank: 163, name: "Steven Kwan", team: "Guardians", pos: "OF", posRank: "38", adp: 164 },
+  { rank: 164, name: "Dansby Swanson", team: "Cubs", pos: "SS", posRank: "19", adp: 165 },
+  { rank: 165, name: "Seranthony Dominguez", team: "White Sox", pos: "RP", posRank: "20", adp: 166 },
+  { rank: 166, name: "Matthew Boyd", team: "Cubs", pos: "SP", posRank: "41", adp: 167 },
+  { rank: 167, name: "Jackson Holliday", team: "Orioles", pos: "2B", posRank: "12", adp: 168 },
+  { rank: 168, name: "Kerry Carpenter", team: "Tigers", pos: "OF", posRank: "39", adp: 169 },
+  { rank: 169, name: "Cade Horton", team: "Cubs", pos: "SP", posRank: "42", adp: 170 },
+  { rank: 170, name: "Wilyer Abreu", team: "Red Sox", pos: "OF", posRank: "40", adp: 171 },
+  { rank: 171, name: "Luis Garcia Jr.", team: "Nationals", pos: "2B", posRank: "13", adp: 180 },
+  { rank: 172, name: "Adolis Garcia", team: "Phillies", pos: "OF", posRank: "41", adp: 172 },
+  { rank: 173, name: "Isaac Paredes", team: "Astros", pos: "3B", posRank: "11", adp: 173 },
+  { rank: 174, name: "Emmet Sheehan", team: "Dodgers", pos: "SP", posRank: "43", adp: 174 },
+  { rank: 175, name: "Colson Montgomery", team: "White Sox", pos: "SS", posRank: "20", adp: 175 },
+  { rank: 176, name: "Edward Cabrera", team: "Cubs", pos: "SP", posRank: "44", adp: 176 },
+  { rank: 177, name: "Munetaka Murakami", team: "White Sox", pos: "3B", posRank: "12", adp: 177 },
+  { rank: 178, name: "Randy Arozarena", team: "Mariners", pos: "OF", posRank: "42", adp: 178 },
+  { rank: 179, name: "Michael King", team: "Padres", pos: "SP", posRank: "45", adp: 181 },
+  { rank: 180, name: "Gleyber Torres", team: "Tigers", pos: "2B", posRank: "14", adp: 183 },
+  { rank: 181, name: "Konnor Griffin", team: "Pirates", pos: "SS", posRank: "21", adp: 184 },
+  { rank: 182, name: "Cam Schlittler", team: "Yankees", pos: "SP", posRank: "46", adp: 185 },
+  { rank: 183, name: "Brendan Donovan", team: "Mariners", pos: "2B", posRank: "15", adp: 186 },
+  { rank: 184, name: "Nick Lodolo", team: "Reds", pos: "SP", posRank: "47", adp: 187 },
+  { rank: 185, name: "Josh Lowe", team: "Angels", pos: "OF", posRank: "43", adp: 188 },
+  { rank: 186, name: "Jung Hoo Lee", team: "Giants", pos: "OF", posRank: "44", adp: 189 },
+  { rank: 187, name: "Addison Barger", team: "Blue Jays", pos: "3B", posRank: "13", adp: 182 },
+  { rank: 188, name: "Abner Uribe", team: "Brewers", pos: "RP", posRank: "21", adp: 190 },
+  { rank: 189, name: "Brett Baty", team: "Mets", pos: "2B", posRank: "16", adp: 191 },
+  { rank: 190, name: "Bryce Miller", team: "Mariners", pos: "SP", posRank: "48", adp: 192 },
+  { rank: 191, name: "Bryan Abreu", team: "Astros", pos: "RP", posRank: "22", adp: 194 },
+  { rank: 192, name: "Taylor Ward", team: "Orioles", pos: "OF", posRank: "45", adp: 195 },
+  { rank: 193, name: "Joe Musgrove", team: "Padres", pos: "SP", posRank: "49", adp: 155 },
+  { rank: 194, name: "Otto Lopez", team: "Marlins", pos: "SS", posRank: "22", adp: 196 },
+  { rank: 195, name: "Sandy Alcantara", team: "Marlins", pos: "SP", posRank: "50", adp: 197 },
+  { rank: 196, name: "Jordan Beck", team: "Rockies", pos: "OF", posRank: "46", adp: 198 },
+  { rank: 197, name: "Dennis Santana", team: "Pirates", pos: "RP", posRank: "23", adp: 199 },
+  { rank: 198, name: "Matt Chapman", team: "Giants", pos: "3B", posRank: "14", adp: 200 },
+  { rank: 199, name: "Dylan Crews", team: "Nationals", pos: "OF", posRank: "47", adp: 67 },
+  { rank: 200, name: "Ryan Pepiot", team: "Rays", pos: "SP", posRank: "51", adp: 201 },
+  { rank: 201, name: "Marcell Ozuna", team: "Pirates", pos: "DH", posRank: "4", adp: 202 },
+  { rank: 202, name: "Trent Grisham", team: "Yankees", pos: "OF", posRank: "48", adp: 203 },
+  { rank: 203, name: "Will Smith", team: "Dodgers", pos: "C", posRank: "9", adp: 204 },
+  { rank: 204, name: "Kodai Senga", team: "Mets", pos: "SP", posRank: "52", adp: 205 },
+  { rank: 205, name: "Jordan Lawlar", team: "Diamondbacks", pos: "3B", posRank: "15", adp: 206 },
+  { rank: 206, name: "Carlos Rodon", team: "Yankees", pos: "SP", posRank: "53", adp: 207 },
+  { rank: 207, name: "Max Muncy", team: "Dodgers", pos: "3B", posRank: "16", adp: 208 },
+  { rank: 208, name: "Carlos Estevez", team: "Royals", pos: "RP", posRank: "24", adp: 209 },
+  { rank: 209, name: "Heliot Ramos", team: "Giants", pos: "OF", posRank: "49", adp: 211 },
+  { rank: 210, name: "Kazuma Okamoto", team: "Blue Jays", pos: "3B", posRank: "17", adp: 212 },
+  { rank: 211, name: "Chandler Simpson", team: "Rays", pos: "OF", posRank: "50", adp: 223 },
+  { rank: 212, name: "Miguel Vargas", team: "White Sox", pos: "3B", posRank: "18", adp: 213 },
+  { rank: 213, name: "Hunter Greene", team: "Reds", pos: "SP", posRank: "54", adp: 214 },
+  { rank: 214, name: "Spencer Torkelson", team: "Tigers", pos: "1B", posRank: "17", adp: 215 },
+  { rank: 215, name: "Bubba Chandler", team: "Pirates", pos: "SP", posRank: "55", adp: 216 },
+  { rank: 216, name: "Luis Arraez", team: "Giants", pos: "1B", posRank: "18", adp: 217 },
+  { rank: 217, name: "Jonathan Aranda", team: "Rays", pos: "1B", posRank: "19", adp: 218 },
+  { rank: 218, name: "Robert Garcia", team: "Rangers", pos: "RP", posRank: "25", adp: 219 },
+  { rank: 219, name: "Spencer Schwellenbach", team: "Braves", pos: "SP", posRank: "56", adp: 220 },
+  { rank: 220, name: "Nolan Schanuel", team: "Angels", pos: "1B", posRank: "20", adp: 221 },
+  { rank: 221, name: "Brandon Lowe", team: "Pirates", pos: "2B", posRank: "17", adp: 210 },
+  { rank: 222, name: "Matt Wallner", team: "Twins", pos: "OF", posRank: "51", adp: 222 },
+  { rank: 223, name: "Masyn Winn", team: "Cardinals", pos: "SS", posRank: "23", adp: 224 },
+  { rank: 224, name: "Kevin McGonigle", team: "Tigers", pos: "SS", posRank: "24", adp: 242 },
+  { rank: 225, name: "Jameson Taillon", team: "Cubs", pos: "SP", posRank: "57", adp: 225 },
+  { rank: 226, name: "Jordan Westburg", team: "Orioles", pos: "3B", posRank: "19", adp: 226 },
+  { rank: 227, name: "Colt Keith", team: "Tigers", pos: "2B", posRank: "18", adp: 227 },
+  { rank: 228, name: "Ramon Laureano", team: "Padres", pos: "OF", posRank: "52", adp: 228 },
+  { rank: 229, name: "JJ Wetherholt", team: "Cardinals", pos: "SS", posRank: "25", adp: 229 },
+  { rank: 230, name: "Spencer Strider", team: "Braves", pos: "SP", posRank: "58", adp: 230 },
+  { rank: 231, name: "Gavin Williams", team: "Guardians", pos: "SP", posRank: "59", adp: 231 },
+  { rank: 232, name: "Josh Bell", team: "Twins", pos: "1B", posRank: "21", adp: 232 },
+  { rank: 233, name: "Gabriel Moreno", team: "Diamondbacks", pos: "C", posRank: "10", adp: 233 },
+  { rank: 234, name: "Marcus Semien", team: "Mets", pos: "2B", posRank: "19", adp: 234 },
+  { rank: 235, name: "Justin Steele", team: "Cubs", pos: "SP", posRank: "60", adp: 235 },
+  { rank: 236, name: "Yainer Diaz", team: "Astros", pos: "C", posRank: "11", adp: 236 },
+  { rank: 237, name: "Kris Bubic", team: "Royals", pos: "SP", posRank: "61", adp: 237 },
+  { rank: 238, name: "Anthony Volpe", team: "Yankees", pos: "SS", posRank: "26", adp: 238 },
+  { rank: 239, name: "Mickey Moniak", team: "Rockies", pos: "OF", posRank: "53", adp: 239 },
+  { rank: 240, name: "Trey Yesavage", team: "Blue Jays", pos: "SP", posRank: "62", adp: 193 },
+  { rank: 241, name: "Royce Lewis", team: "Twins", pos: "3B", posRank: "20", adp: 241 },
+  { rank: 242, name: "Kirby Yates", team: "Angels", pos: "RP", posRank: "26", adp: 261 },
+  { rank: 243, name: "Andres Gimenez", team: "Blue Jays", pos: "2B", posRank: "20", adp: 243 },
+  { rank: 244, name: "Cody Ponce", team: "Blue Jays", pos: "SP", posRank: "63", adp: 244 },
+  { rank: 245, name: "Tyler O'Neill", team: "Orioles", pos: "OF", posRank: "54", adp: 245 },
+  { rank: 246, name: "Lawrence Butler", team: "Athletics", pos: "OF", posRank: "55", adp: 246 },
+  { rank: 247, name: "Riley O'Brien", team: "Cardinals", pos: "RP", posRank: "27", adp: 247 },
+  { rank: 248, name: "Jorge Soler", team: "Angels", pos: "OF", posRank: "56", adp: 248 },
+  { rank: 249, name: "Nick Martinez", team: "Rays", pos: "SP", posRank: "64", adp: 249 },
+  { rank: 250, name: "Lenyn Sosa", team: "White Sox", pos: "2B", posRank: "21", adp: 250 },
+  { rank: 251, name: "Josh Jung", team: "Rangers", pos: "3B", posRank: "21", adp: 251 },
+  { rank: 252, name: "Shane Bieber", team: "Blue Jays", pos: "SP", posRank: "65", adp: 252 },
+  { rank: 253, name: "Brandon Marsh", team: "Phillies", pos: "OF", posRank: "57", adp: 253 },
+  { rank: 254, name: "Ernie Clement", team: "Blue Jays", pos: "SS", posRank: "27", adp: 254 },
+  { rank: 255, name: "Christopher Morel", team: "Marlins", pos: "OF", posRank: "58", adp: 255 },
+  { rank: 256, name: "Aaron Nola", team: "Phillies", pos: "SP", posRank: "66", adp: 256 },
+  { rank: 257, name: "Jake Burger", team: "Rangers", pos: "1B", posRank: "22", adp: 257 },
+  { rank: 258, name: "Evan Carter", team: "Rangers", pos: "OF", posRank: "59", adp: 258 },
+  { rank: 259, name: "Reid Detmers", team: "Angels", pos: "SP", posRank: "67", adp: 259 },
+  { rank: 260, name: "Willi Castro", team: "Rockies", pos: "2B", posRank: "22", adp: 260 },
+  { rank: 261, name: "Shane Baz", team: "Orioles", pos: "SP", posRank: "68", adp: 262 },
+  { rank: 262, name: "Sal Frelick", team: "Brewers", pos: "OF", posRank: "60", adp: 263 },
+  { rank: 263, name: "Adley Rutschman", team: "Orioles", pos: "C", posRank: "12", adp: 264 },
+  { rank: 264, name: "Ozzie Albies", team: "Braves", pos: "2B", posRank: "23", adp: 265 },
+  { rank: 265, name: "Parker Messick", team: "Guardians", pos: "SP", posRank: "69", adp: 266 },
+  { rank: 266, name: "Christian Walker", team: "Astros", pos: "1B", posRank: "23", adp: 267 },
+  { rank: 267, name: "Reynaldo Lopez", team: "Braves", pos: "SP", posRank: "70", adp: 268 },
+  { rank: 268, name: "Giancarlo Stanton", team: "Yankees", pos: "OF", posRank: "61", adp: 269 },
+  { rank: 269, name: "Jake McCarthy", team: "Rockies", pos: "OF", posRank: "62", adp: 270 },
+  { rank: 270, name: "Brooks Baldwin", team: "White Sox", pos: "OF", posRank: "63", adp: 271 },
+  { rank: 271, name: "Clay Holmes", team: "Mets", pos: "SP", posRank: "71", adp: 272 },
+  { rank: 272, name: "Jonathan India", team: "Royals", pos: "2B", posRank: "24", adp: 273 },
+  { rank: 273, name: "Zac Gallen", team: "Diamondbacks", pos: "SP", posRank: "72", adp: 273 },
+  { rank: 274, name: "Luis Castillo", team: "Mariners", pos: "SP", posRank: "73", adp: 274 },
+  { rank: 275, name: "Lucas Erceg", team: "Royals", pos: "RP", posRank: "28", adp: 275 },
+  { rank: 276, name: "Spencer Steer", team: "Reds", pos: "1B", posRank: "24", adp: 276 },
+  { rank: 277, name: "Jeff McNeil", team: "Athletics", pos: "2B", posRank: "25", adp: 277 },
+  { rank: 278, name: "Carlos Correa", team: "Astros", pos: "SS", posRank: "28", adp: 278 },
+  { rank: 279, name: "Braxton Ashcraft", team: "Pirates", pos: "SP", posRank: "74", adp: 279 },
+  { rank: 280, name: "Logan Henderson", team: "Brewers", pos: "SP", posRank: "75", adp: 240 },
+  { rank: 281, name: "TJ Friedl", team: "Reds", pos: "OF", posRank: "64", adp: 280 },
+  { rank: 282, name: "Chad Patrick", team: "Brewers", pos: "SP", posRank: "76", adp: 281 },
+  { rank: 283, name: "Colton Cowser", team: "Orioles", pos: "OF", posRank: "65", adp: 282 },
+  { rank: 284, name: "Robert Suarez", team: "Braves", pos: "RP", posRank: "29", adp: 283 },
+  { rank: 285, name: "Merrill Kelly", team: "Diamondbacks", pos: "SP", posRank: "77", adp: 284 },
+  { rank: 286, name: "Max Scherzer", team: "Blue Jays", pos: "SP", posRank: "78", adp: 286 },
+  { rank: 287, name: "Victor Scott II", team: "Cardinals", pos: "OF", posRank: "66", adp: 286 },
+  { rank: 288, name: "Aaron Ashby", team: "Brewers", pos: "SP", posRank: "79", adp: 287 },
+  { rank: 289, name: "Dylan Beavers", team: "Orioles", pos: "OF", posRank: "67", adp: 288 },
+  { rank: 290, name: "Ryan Weathers", team: "Yankees", pos: "SP", posRank: "80", adp: 289 },
+  { rank: 291, name: "Justin Crawford", team: "Phillies", pos: "OF", posRank: "68", adp: 290 },
+  { rank: 292, name: "Kyle Manzardo", team: "Guardians", pos: "1B", posRank: "25", adp: 291 },
+  { rank: 293, name: "Max Meyer", team: "Marlins", pos: "SP", posRank: "81", adp: 292 },
+  { rank: 294, name: "Jesus Sanchez", team: "Blue Jays", pos: "OF", posRank: "69", adp: 293 },
+  { rank: 295, name: "J.T. Realmuto", team: "Phillies", pos: "C", posRank: "13", adp: 294 },
+  { rank: 296, name: "Ryan O'Hearn", team: "Pirates", pos: "1B", posRank: "26", adp: 296 },
+  { rank: 297, name: "Mark Leiter Jr.", team: "Athletics", pos: "RP", posRank: "30", adp: 297 },
+  { rank: 298, name: "Jose Caballero", team: "Yankees", pos: "SS", posRank: "29", adp: 298 },
+  { rank: 299, name: "Nolan Arenado", team: "Diamondbacks", pos: "3B", posRank: "22", adp: 299 },
+  { rank: 300, name: "Noah Cameron", team: "Royals", pos: "SP", posRank: "82", adp: 300 },
+];
+
 const LEAGUE_SIZE = 10;
+
+// Rankings lookup helper
+function lookupPlayer(name) {
+  if (!name) return null;
+  const lower = name.trim().toLowerCase();
+  return RANKINGS_2026.find(p => p.name.toLowerCase() === lower) ||
+    RANKINGS_2026.find(p => p.name.toLowerCase().includes(lower) || lower.includes(p.name.toLowerCase())) ||
+    null;
+}
 
 // Scoring system
 const BATTING_SCORING = {
@@ -47,7 +359,7 @@ const INITIAL_KEEPERS = [
   { name: "Garrett Crochet", pos: "SP", team: "BOS", type: "major", year: 1, maxYears: 2, proj: 412.2, ecr: "SP2", age: 26, notes: "Ace. SP2 overall." },
   { name: "Cal Raleigh", pos: "C", team: "SEA", type: "major", year: 1, maxYears: 2, proj: 444.5, ecr: "C1", age: 29, notes: "Dominant C1. Positional scarcity." },
   { name: "Junior Caminero", pos: "3B", team: "TB", type: "minor", year: 1, maxYears: 3, proj: 445.1, ecr: "3B2", age: 22, notes: "45 HR breakout. Elite power." },
-  { name: "Nick McLean", pos: "SP", team: "NYM", type: "minor", year: 1, maxYears: 3, proj: 347.5, ecr: "SP29", age: 23, notes: "Young arm, high upside." },
+  { name: "Nolan McLean", pos: "SP", team: "NYM", type: "minor", year: 1, maxYears: 3, proj: 347.5, ecr: "SP29", age: 23, notes: "Young arm, high upside." },
   { name: "Konnor Griffin", pos: "SS", team: "PIT", type: "minor", year: 1, maxYears: 3, proj: 150.1, ecr: "SS20", age: 19, notes: "Toolsy prospect. Long-term play." },
 ];
 
@@ -363,34 +675,9 @@ window.__FantasyApp = function FantasyCommandCenter() {
     const [editIdx, setEditIdx] = useState(null);
     const [addForm, setAddForm] = useState({ name: "", pos: "", team: "", type: "minor", year: 1, maxYears: 3, proj: 0, ecr: "", notes: "" });
     const [showAdd, setShowAdd] = useState(false);
-    const deadline = new Date("2026-03-15T23:59:59");
-    const now = new Date();
-    const daysLeft = Math.max(0, Math.ceil((deadline - now) / (1000 * 60 * 60 * 24)));
 
     return (
       <div>
-        {/* Deadline Banner */}
-        <div style={{
-          background: daysLeft <= 3 ? "linear-gradient(135deg, #ff2a2a22, #ff6b3522)" : "linear-gradient(135deg, #00b4ff11, #00b4ff05)",
-          border: `1px solid ${daysLeft <= 3 ? "#ff6b3555" : "#00b4ff33"}`,
-          borderRadius: 12, padding: "14px 18px", marginBottom: 20,
-          display: "flex", alignItems: "center", justifyContent: "space-between"
-        }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {daysLeft <= 3 ? <Icons.Alert /> : <Icons.Clock />}
-            <span style={{ color: daysLeft <= 3 ? "#ff6b35" : "#8899aa", fontSize: 13, fontWeight: 600 }}>
-              KEEPER DEADLINE: March 15, 2025
-            </span>
-          </div>
-          <div style={{
-            background: daysLeft <= 3 ? "#ff2a2a33" : "#00b4ff22",
-            color: daysLeft <= 3 ? "#ff6b35" : "#00b4ff",
-            padding: "4px 12px", borderRadius: 20, fontSize: 13, fontWeight: 700
-          }}>
-            {daysLeft} days left
-          </div>
-        </div>
-
         {/* Locked Keepers */}
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
@@ -441,110 +728,6 @@ window.__FantasyApp = function FantasyCommandCenter() {
             </div>
           ))}
         </div>
-
-        {/* Keeper Watchlist */}
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-            <Icons.Star />
-            <h3 style={{ color: "#e0e6ed", margin: 0, fontSize: 15, fontWeight: 700, letterSpacing: 1 }}>KEEPER WATCHLIST</h3>
-            <span style={{ color: "#556677", fontSize: 11 }}>Decision pending</span>
-          </div>
-          {keeperWatchlist.map((k, i) => (
-            <div key={i} style={{
-              background: "linear-gradient(135deg, #1a1200, #18150a)",
-              border: "1px solid #ffaa0033",
-              borderRadius: 10, padding: "14px 16px", marginBottom: 8,
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-            }}>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                  <span style={{ color: "#e0e6ed", fontWeight: 700, fontSize: 15 }}>{k.name}</span>
-                  <span style={{ background: "#ffaa0022", color: "#ffaa00", fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10 }}>
-                    WATCHING
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 12, color: "#667788" }}>
-                  <span>{k.pos} • {k.team}</span>
-                  {k.age && <span>Age: <span style={{ color: "#b8c5d4" }}>{k.age}</span></span>}
-                  <span>PROJ: <span style={{ color: "#ffaa00", fontWeight: 600 }}>{k.proj}</span></span>
-                  <span>ECR: <span style={{ color: "#b8c5d4" }}>{k.ecr}</span></span>
-                </div>
-                {k.notes && <div style={{ fontSize: 11, color: "#887744", marginTop: 4, fontStyle: "italic" }}>{k.notes}</div>}
-              </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                <button onClick={() => {
-                  if (keepers.length < 5) {
-                    setKeepers(prev => [...prev, { ...k, year: 1, maxYears: k.type === "major" ? 2 : 3 }]);
-                    setKeeperWatchlist(prev => prev.filter((_, j) => j !== i));
-                  } else {
-                    alert("Already at 5 keepers. Remove one first.");
-                  }
-                }} style={{
-                  background: "#00ff8822", border: "1px solid #00ff8844", borderRadius: 6,
-                  color: "#00ff88", padding: "4px 10px", cursor: "pointer", fontSize: 11, fontWeight: 600
-                }}>
-                  LOCK IN
-                </button>
-                <button onClick={() => setKeeperWatchlist(prev => prev.filter((_, j) => j !== i))} style={{
-                  background: "transparent", border: "1px solid #ff4a4a33", borderRadius: 6,
-                  color: "#ff4a4a", padding: "4px 8px", cursor: "pointer", fontSize: 11
-                }}>
-                  <Icons.Trash />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Add Keeper */}
-        <button onClick={() => setShowAdd(!showAdd)} style={{
-          background: "#00b4ff15", border: "1px dashed #00b4ff44", borderRadius: 10,
-          color: "#00b4ff", padding: "12px 18px", cursor: "pointer", fontSize: 13,
-          fontWeight: 600, width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8
-        }}>
-          <Icons.Plus /> Add to Watchlist / Keepers
-        </button>
-        {showAdd && (
-          <div style={{ background: "#0a111a", border: "1px solid #1a2a3a", borderRadius: 10, padding: 16, marginTop: 10 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-              {["name", "pos", "team", "ecr"].map(field => (
-                <input key={field} placeholder={field.toUpperCase()} value={addForm[field]}
-                  onChange={e => setAddForm(prev => ({ ...prev, [field]: e.target.value }))}
-                  style={{
-                    background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6,
-                    color: "#e0e6ed", padding: "8px 12px", fontSize: 13, outline: "none"
-                  }} />
-              ))}
-              <input type="number" placeholder="PROJ" value={addForm.proj || ""}
-                onChange={e => setAddForm(prev => ({ ...prev, proj: parseFloat(e.target.value) || 0 }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, outline: "none" }} />
-              <select value={addForm.type} onChange={e => setAddForm(prev => ({ ...prev, type: e.target.value }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, outline: "none" }}>
-                <option value="major">Major League</option>
-                <option value="minor">Minor League</option>
-              </select>
-            </div>
-            <input placeholder="Notes" value={addForm.notes}
-              onChange={e => setAddForm(prev => ({ ...prev, notes: e.target.value }))}
-              style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, width: "100%", marginTop: 8, outline: "none", boxSizing: "border-box" }} />
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-              <button onClick={() => {
-                if (addForm.name) {
-                  setKeeperWatchlist(prev => [...prev, { ...addForm }]);
-                  setAddForm({ name: "", pos: "", team: "", type: "minor", year: 1, maxYears: 3, proj: 0, ecr: "", notes: "" });
-                  setShowAdd(false);
-                }
-              }} style={{
-                background: "#ffaa0022", border: "1px solid #ffaa0044", borderRadius: 6,
-                color: "#ffaa00", padding: "8px 16px", cursor: "pointer", fontSize: 12, fontWeight: 600
-              }}>Add to Watchlist</button>
-              <button onClick={() => setShowAdd(false)} style={{
-                background: "transparent", border: "1px solid #334455", borderRadius: 6,
-                color: "#667788", padding: "8px 16px", cursor: "pointer", fontSize: 12
-              }}>Cancel</button>
-            </div>
-          </div>
-        )}
 
         {/* Scoring Reference */}
         <div style={{ marginTop: 28 }}>
@@ -1126,12 +1309,13 @@ window.__FantasyApp = function FantasyCommandCenter() {
   // ============================================================
   function FreeAgentTab() {
     const [myPlayer, setMyPlayer] = useState("");
-    const [faPlayer, setFaPlayer] = useState({ name: "", pos: "", team: "", proj: 0, ecr: "", stats: "" });
+    const [faName, setFaName] = useState("");
+    const [faPlayer, setFaPlayer] = useState(null);
     const [analysis, setAnalysis] = useState(null);
 
     const allRosterPlayers = useMemo(() => {
       const keeperPlayers = keepers.map(k => k.name);
-      return [...roster.map(r => r.name), ...keeperPlayers];
+      return [...new Set([...roster.map(r => r.name), ...keeperPlayers])];
     }, [roster, keepers]);
 
     const selectedPlayer = useMemo(() => {
@@ -1141,17 +1325,37 @@ window.__FantasyApp = function FantasyCommandCenter() {
       return roster.find(r => r.name === myPlayer) || null;
     }, [myPlayer, keepers, roster]);
 
+    // Auto-lookup FA from rankings when name changes
+    const doFALookup = useCallback((name) => {
+      setFaName(name);
+      setAnalysis(null);
+      const match = lookupPlayer(name);
+      if (match) {
+        setFaPlayer({ name: match.name, pos: match.pos, team: match.team, proj: match.rank, ecr: match.posRank, rank: match.rank, adp: match.adp, found: true });
+      } else {
+        setFaPlayer(name.trim() ? { name: name.trim(), pos: "", team: "", proj: 0, ecr: "", rank: null, adp: null, found: false } : null);
+      }
+    }, []);
+
+    // Suggestions dropdown
+    const suggestions = useMemo(() => {
+      if (!faName || faName.length < 2) return [];
+      const lower = faName.toLowerCase();
+      return RANKINGS_2026.filter(p => p.name.toLowerCase().includes(lower)).slice(0, 6);
+    }, [faName]);
+
     const runAnalysis = () => {
-      if (!selectedPlayer || !faPlayer.name) return;
+      if (!selectedPlayer || !faPlayer) return;
       const projDiff = (faPlayer.proj || 0) - (selectedPlayer.proj || 0);
-      const analysis = {
+      setAnalysis({
         projDiff,
         recommendation: projDiff > 20 ? "STRONG ADD" : projDiff > 0 ? "MARGINAL ADD" : projDiff > -20 ? "MARGINAL HOLD" : "STRONG HOLD",
         color: projDiff > 20 ? "#00ff88" : projDiff > 0 ? "#88dd44" : projDiff > -20 ? "#ffaa00" : "#ff4a4a",
         keeperWarning: selectedPlayer.isKeeper,
-      };
-      setAnalysis(analysis);
+      });
     };
+
+    const inputStyle = { background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, outline: "none", width: "100%", boxSizing: "border-box" };
 
     return (
       <div>
@@ -1163,8 +1367,7 @@ window.__FantasyApp = function FantasyCommandCenter() {
           {/* My Player */}
           <div style={{ background: "#0a111a", border: "1px solid #1a2a3a", borderRadius: 10, padding: 16 }}>
             <div style={{ color: "#ff6b35", fontSize: 11, fontWeight: 700, letterSpacing: 1, marginBottom: 10 }}>DROP CANDIDATE</div>
-            <select value={myPlayer} onChange={e => { setMyPlayer(e.target.value); setAnalysis(null); }}
-              style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, width: "100%", outline: "none", boxSizing: "border-box" }}>
+            <select value={myPlayer} onChange={e => { setMyPlayer(e.target.value); setAnalysis(null); }} style={inputStyle}>
               <option value="">Select player...</option>
               {allRosterPlayers.map((name, i) => <option key={i} value={name}>{name}</option>)}
             </select>
@@ -1182,33 +1385,61 @@ window.__FantasyApp = function FantasyCommandCenter() {
             )}
           </div>
 
-          {/* FA Player */}
-          <div style={{ background: "#0a111a", border: "1px solid #1a2a3a", borderRadius: 10, padding: 16 }}>
+          {/* FA Player — with auto-lookup */}
+          <div style={{ background: "#0a111a", border: "1px solid #1a2a3a", borderRadius: 10, padding: 16, position: "relative" }}>
             <div style={{ color: "#00ff88", fontSize: 11, fontWeight: 700, letterSpacing: 1, marginBottom: 10 }}>ADD CANDIDATE</div>
-            <input placeholder="Player name" value={faPlayer.name}
-              onChange={e => { setFaPlayer(p => ({ ...p, name: e.target.value })); setAnalysis(null); }}
-              style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 12px", fontSize: 13, width: "100%", outline: "none", marginBottom: 8, boxSizing: "border-box" }} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-              <input placeholder="Pos" value={faPlayer.pos} onChange={e => setFaPlayer(p => ({ ...p, pos: e.target.value }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "6px 10px", fontSize: 12, outline: "none" }} />
-              <input placeholder="Team" value={faPlayer.team} onChange={e => setFaPlayer(p => ({ ...p, team: e.target.value }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "6px 10px", fontSize: 12, outline: "none" }} />
-              <input placeholder="Proj" type="number" value={faPlayer.proj || ""} onChange={e => setFaPlayer(p => ({ ...p, proj: parseFloat(e.target.value) || 0 }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "6px 10px", fontSize: 12, outline: "none" }} />
-              <input placeholder="ECR" value={faPlayer.ecr} onChange={e => setFaPlayer(p => ({ ...p, ecr: e.target.value }))}
-                style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "6px 10px", fontSize: 12, outline: "none" }} />
-            </div>
-            <textarea placeholder="Notes / stats / context..." value={faPlayer.stats}
-              onChange={e => setFaPlayer(p => ({ ...p, stats: e.target.value }))}
-              style={{ background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, color: "#e0e6ed", padding: "8px 10px", fontSize: 12, width: "100%", marginTop: 8, outline: "none", minHeight: 60, resize: "vertical", boxSizing: "border-box" }} />
+            <input placeholder="Type player name..." value={faName}
+              onChange={e => doFALookup(e.target.value)}
+              style={{ ...inputStyle, marginBottom: 8 }} />
+            {/* Suggestions dropdown */}
+            {suggestions.length > 0 && faName.length >= 2 && !faPlayer?.found && (
+              <div style={{ position: "absolute", left: 16, right: 16, background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, zIndex: 10, maxHeight: 200, overflow: "auto" }}>
+                {suggestions.map((s, i) => (
+                  <div key={i} onClick={() => { doFALookup(s.name); }} style={{
+                    padding: "8px 12px", cursor: "pointer", fontSize: 12, color: "#e0e6ed",
+                    borderBottom: "1px solid #111b28", display: "flex", justifyContent: "space-between",
+                  }}>
+                    <span>{s.name} <span style={{ color: "#00b4ff", fontSize: 10 }}>{s.pos}</span> <span style={{ color: "#556677", fontSize: 10 }}>{s.team}</span></span>
+                    <span style={{ color: "#ffaa00", fontSize: 10 }}>#{s.rank}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {faPlayer && faPlayer.found && (
+              <div style={{ marginTop: 4, fontSize: 12, color: "#8899aa", background: "#00ff8808", border: "1px solid #00ff8822", borderRadius: 6, padding: 10 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                  <span style={{ color: "#00ff88", fontSize: 10, fontWeight: 700 }}>FOUND IN RANKINGS</span>
+                </div>
+                <div style={{ color: "#e0e6ed", fontWeight: 600 }}>{faPlayer.name}</div>
+                <div>{faPlayer.pos} • {faPlayer.team}</div>
+                <div>Rank: <span style={{ color: "#ffaa00", fontWeight: 600 }}>#{faPlayer.rank}</span> • ADP: {faPlayer.adp} • Pos Rank: {faPlayer.ecr}</div>
+              </div>
+            )}
+            {faPlayer && !faPlayer.found && faName.length > 2 && (
+              <div style={{ fontSize: 11, color: "#556677", marginTop: 4, fontStyle: "italic" }}>
+                Not found in Top 300. Enter details manually:
+              </div>
+            )}
+            {faPlayer && !faPlayer.found && (
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 6 }}>
+                <input placeholder="Pos" value={faPlayer.pos} onChange={e => setFaPlayer(p => ({ ...p, pos: e.target.value }))}
+                  style={{ ...inputStyle, padding: "6px 10px", fontSize: 12 }} />
+                <input placeholder="Team" value={faPlayer.team} onChange={e => setFaPlayer(p => ({ ...p, team: e.target.value }))}
+                  style={{ ...inputStyle, padding: "6px 10px", fontSize: 12 }} />
+                <input placeholder="Proj" type="number" value={faPlayer.proj || ""} onChange={e => setFaPlayer(p => ({ ...p, proj: parseFloat(e.target.value) || 0 }))}
+                  style={{ ...inputStyle, padding: "6px 10px", fontSize: 12 }} />
+                <input placeholder="ECR" value={faPlayer.ecr} onChange={e => setFaPlayer(p => ({ ...p, ecr: e.target.value }))}
+                  style={{ ...inputStyle, padding: "6px 10px", fontSize: 12 }} />
+              </div>
+            )}
           </div>
         </div>
 
-        <button onClick={runAnalysis} disabled={!selectedPlayer || !faPlayer.name} style={{
-          background: selectedPlayer && faPlayer.name ? "#00b4ff22" : "#111b28",
-          border: `1px solid ${selectedPlayer && faPlayer.name ? "#00b4ff66" : "#1a2a3a"}`,
-          borderRadius: 10, color: selectedPlayer && faPlayer.name ? "#00b4ff" : "#556677",
-          padding: "12px 24px", cursor: selectedPlayer && faPlayer.name ? "pointer" : "not-allowed",
+        <button onClick={runAnalysis} disabled={!selectedPlayer || !faPlayer} style={{
+          background: selectedPlayer && faPlayer ? "#00b4ff22" : "#111b28",
+          border: `1px solid ${selectedPlayer && faPlayer ? "#00b4ff66" : "#1a2a3a"}`,
+          borderRadius: 10, color: selectedPlayer && faPlayer ? "#00b4ff" : "#556677",
+          padding: "12px 24px", cursor: selectedPlayer && faPlayer ? "pointer" : "not-allowed",
           fontSize: 14, fontWeight: 700, width: "100%", letterSpacing: 1
         }}>
           ⚡ ANALYZE SWAP
@@ -1219,9 +1450,7 @@ window.__FantasyApp = function FantasyCommandCenter() {
             background: `${analysis.color}08`, border: `1px solid ${analysis.color}44`,
             borderRadius: 12, padding: 20, marginTop: 16, textAlign: "center"
           }}>
-            <div style={{ color: analysis.color, fontSize: 24, fontWeight: 800, marginBottom: 8 }}>
-              {analysis.recommendation}
-            </div>
+            <div style={{ color: analysis.color, fontSize: 24, fontWeight: 800, marginBottom: 8 }}>{analysis.recommendation}</div>
             <div style={{ color: "#8899aa", fontSize: 13, marginBottom: 12 }}>
               Projection difference: <span style={{ color: analysis.color, fontWeight: 700 }}>
                 {analysis.projDiff > 0 ? "+" : ""}{analysis.projDiff.toFixed(1)} pts
@@ -1242,6 +1471,7 @@ window.__FantasyApp = function FantasyCommandCenter() {
   // TRADE ANALYZER TAB
   // ============================================================
   function TradeTab() {
+    const [theirName, setTheirName] = useState("");
     const [theirInput, setTheirInput] = useState({ name: "", pos: "", team: "", proj: 0 });
     const [myInput, setMyInput] = useState("");
     const [result, setResult] = useState(null);
@@ -1258,6 +1488,31 @@ window.__FantasyApp = function FantasyCommandCenter() {
     const verdict = diff > 30 ? "SMASH ACCEPT" : diff > 10 ? "LEAN ACCEPT" : diff > -10 ? "FAIR DEAL" : diff > -30 ? "LEAN DECLINE" : "HARD DECLINE";
     const verdictColor = diff > 30 ? "#00ff88" : diff > 10 ? "#88dd44" : diff > -10 ? "#ffaa00" : diff > -30 ? "#ff6b35" : "#ff4a4a";
     const hasKeeperRisk = tradeMyPlayers.some(p => p.isKeeper);
+
+    // Auto-lookup for receive side
+    const tradeSuggestions = useMemo(() => {
+      if (!theirName || theirName.length < 2) return [];
+      return RANKINGS_2026.filter(p => p.name.toLowerCase().includes(theirName.toLowerCase())).slice(0, 6);
+    }, [theirName]);
+
+    const selectTradePlayer = (name) => {
+      const match = lookupPlayer(name);
+      if (match) {
+        setTheirInput({ name: match.name, pos: match.pos, team: match.team, proj: match.rank });
+        setTheirName(match.name);
+      } else {
+        setTheirInput(prev => ({ ...prev, name }));
+        setTheirName(name);
+      }
+    };
+
+    const addTheirPlayer = () => {
+      if (theirInput.name) {
+        setTradeTheirPlayers(prev => [...prev, { ...theirInput }]);
+        setTheirInput({ name: "", pos: "", team: "", proj: 0 });
+        setTheirName("");
+      }
+    };
 
     const inputStyle = {
       background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6,
@@ -1363,26 +1618,35 @@ window.__FantasyApp = function FantasyCommandCenter() {
                 {theirTotal.toFixed(0)} pts
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 6 }}>
-              <input placeholder="Name" value={theirInput.name} onChange={e => setTheirInput(p => ({ ...p, name: e.target.value }))}
+            <div style={{ position: "relative", marginBottom: 6 }}>
+              <input placeholder="Type player name..." value={theirName}
+                onChange={e => { setTheirName(e.target.value); selectTradePlayer(e.target.value); }}
                 style={inputStyle} />
-              <input placeholder="Proj" type="number" value={theirInput.proj || ""} onChange={e => setTheirInput(p => ({ ...p, proj: parseFloat(e.target.value) || 0 }))}
-                style={inputStyle} />
+              {tradeSuggestions.length > 0 && theirName.length >= 2 && (
+                <div style={{ position: "absolute", left: 0, right: 0, background: "#0d1520", border: "1px solid #1a2a3a", borderRadius: 6, zIndex: 10, maxHeight: 180, overflow: "auto" }}>
+                  {tradeSuggestions.map((s, i) => (
+                    <div key={i} onClick={() => selectTradePlayer(s.name)} style={{
+                      padding: "8px 12px", cursor: "pointer", fontSize: 12, color: "#e0e6ed",
+                      borderBottom: "1px solid #111b28", display: "flex", justifyContent: "space-between",
+                    }}>
+                      <span>{s.name} <span style={{ color: "#00b4ff", fontSize: 10 }}>{s.pos}</span> <span style={{ color: "#556677", fontSize: 10 }}>{s.team}</span></span>
+                      <span style={{ color: "#ffaa00", fontSize: 10 }}>#{s.rank}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
-              <input placeholder="Pos" value={theirInput.pos} onChange={e => setTheirInput(p => ({ ...p, pos: e.target.value }))}
-                style={inputStyle} />
-              <input placeholder="Team" value={theirInput.team} onChange={e => setTheirInput(p => ({ ...p, team: e.target.value }))}
-                style={inputStyle} />
-            </div>
-            <button onClick={() => {
-              if (theirInput.name) {
-                setTradeTheirPlayers(prev => [...prev, { ...theirInput }]);
-                setTheirInput({ name: "", pos: "", team: "", proj: 0 });
-              }
-            }} style={{
-              background: "#00ff8815", border: "1px solid #00ff8833", borderRadius: 6,
-              color: "#00ff88", padding: "6px 14px", cursor: "pointer", fontSize: 11, fontWeight: 600, marginBottom: 12, alignSelf: "flex-start"
+            {theirInput.name && (
+              <div style={{ fontSize: 11, color: "#8899aa", marginBottom: 6 }}>
+                {theirInput.pos} • {theirInput.team} • Rank: <span style={{ color: "#ffaa00" }}>#{theirInput.proj}</span>
+              </div>
+            )}
+            <button onClick={addTheirPlayer} disabled={!theirInput.name} style={{
+              background: theirInput.name ? "#00ff8815" : "#111b28",
+              border: `1px solid ${theirInput.name ? "#00ff8833" : "#1a2a3a"}`,
+              borderRadius: 6, color: theirInput.name ? "#00ff88" : "#556677",
+              padding: "6px 14px", cursor: theirInput.name ? "pointer" : "default",
+              fontSize: 11, fontWeight: 600, marginBottom: 12, alignSelf: "flex-start"
             }}>+ Add Player</button>
             <div style={{ flex: 1, minHeight: 80 }}>
               {tradeTheirPlayers.map((p, i) => (
@@ -1829,7 +2093,6 @@ window.__FantasyApp = function FantasyCommandCenter() {
     </div>
   );
 }
-
 
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(React.createElement(window.__FantasyApp));
